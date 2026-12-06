@@ -1,0 +1,15 @@
+{% extends "expenses/base.html" %}
+
+{% block content %}
+  <div class="card">
+    <h2>Login</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-primary" type="submit">Log In</button>
+    </form>
+    <p style="margin-top: 14px;">
+      New user? <a href="{% url 'signup' %}">Create an account</a>
+    </p>
+  </div>
+{% endblock %}

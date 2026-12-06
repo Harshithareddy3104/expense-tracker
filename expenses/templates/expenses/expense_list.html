@@ -1,0 +1,162 @@
+{% extends "expenses/base.html" %}
+{% block content %}
+  <style>
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .summary-box {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-width: 220px;
+    }
+
+    .summary-box span {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+    }
+
+    .summary-box strong {
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+
+    .filter-form {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-form select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    .expense-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .expense-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .expense-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .expense-note {
+      margin: 8px 0 0;
+      color: #475569;
+      font-size: 0.92rem;
+    }
+
+    .expense-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .amount {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+  </style>
+
+  <div class="toolbar">
+    <div class="summary-box">
+      <span>Total Shown</span>
+      <strong>{{ total_amount }}</strong>
+    </div>
+
+    <form class="filter-form" method="get">
+      <label for="category" style="font-weight: 600; font-size: 0.9rem;">Category:</label>
+      <select name="category" id="category" onchange="this.form.submit()">
+        <option value="">All Categories</option>
+        {% for value, label in categories %}
+          <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div class="expense-list">
+    {% for expense in expenses %}
+      <article class="expense-card">
+        <div>
+          <h2 class="expense-title">{{ expense.title }}</h2>
+          <div class="badges">
+            <span class="badge">{{ expense.category }}</span>
+            <span>{{ expense.date }}</span>
+          </div>
+          {% if expense.note %}
+            <p class="expense-note">{{ expense.note }}</p>
+          {% endif %}
+        </div>
+
+        <div class="expense-right">
+          <span class="amount">{{ expense.amount }}</span>
+          <div>
+            <a class="btn btn-sm" href="{% url 'expense_update' expense.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'expense_delete' expense.pk %}">Delete</a>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="card empty-state">
+        <p style="margin: 0 0 12px;">No expenses recorded yet.</p>
+        <a class="btn btn-primary btn-sm" href="{% url 'expense_create' %}">+ Add Your First Expense</a>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}
