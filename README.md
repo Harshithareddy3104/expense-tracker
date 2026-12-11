@@ -24,7 +24,7 @@ The application provides a simple and organized way to record expenses, track sp
 
 - **Backend:** Python, Django
 - **Frontend:** HTML, CSS, JavaScript
-- **Database:** [Add your database]
+- **Database:**  SQLite, PostgreSQL (Neon)
 - **Deployment:** Render
 - **Version Control:** Git & GitHub
 
