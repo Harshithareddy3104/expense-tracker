@@ -61,6 +61,7 @@ def expense_list(request):
         "total_amount": total_amount,
         "overall_total": overall_total,
         "monthly_total": monthly_total,
+        "current_month": today.strftime("%B"),
         "expense_count": all_expenses.count(),
         "shown_count": expenses.count(),
         "categories": Expense.CATEGORY_CHOICES,
