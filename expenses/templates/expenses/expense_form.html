@@ -1,6 +1,6 @@
 {% extends "expenses/base.html" %}
 {% block title %}{{ action }} expense · Pennywise{% endblock %}
-{% block page_header %}<header class="topbar"><div><div class="eyebrow">Transactions</div><h1 class="page-title">{{ action }} expense</h1></div><a class="btn" href="{% url 'expense_list' %}">← Back to overview</a></header>{% endblock %}
+{% block page_header %}<header class="topbar"><div><div class="eyebrow">Transactions</div><h1 class="page-title">{{ action }} expense</h1></div><a class="btn" href="{% if cancel_url %}{% url cancel_url %}{% else %}{% url 'expense_list' %}{% endif %}">← Back to overview</a></header>{% endblock %}
 {% block content %}
   <section class="card form-card">
     <h2>{{ action }} transaction</h2><p class="intro">Enter the details below to keep your spending records accurate.</p>

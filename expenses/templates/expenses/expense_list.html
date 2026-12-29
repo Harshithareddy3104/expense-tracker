@@ -1,57 +1,11 @@
-{% extends "expenses/base.html" %}
-{% block title %}Overview · Pennywise{% endblock %}
-{% block content %}
-  <section class="stats">
-    <article class="card stat"><div class="stat-head"><span>All-time spending</span><span class="stat-icon">↗</span></div><div class="stat-value">₹{{ overall_total|floatformat:2 }}</div><div class="stat-foot">Across all your recorded expenses</div></article>
-    <article class="card stat"><div class="stat-head"><span>This month</span><span class="stat-icon">◷</span></div><div class="stat-value">₹{{ monthly_total|floatformat:2 }}</div><div class="stat-foot">Spent in {{ current_month }}</div></article>
-    <article class="card stat"><div class="stat-head"><span>Transactions</span><span class="stat-icon">▤</span></div><div class="stat-value">{{ expense_count }}</div><div class="stat-foot">Expenses saved in your account</div></article>
-  </section>
-
-  <section class="dashboard-grid">
-    <article class="card section-card">
-      <div class="section-head"><div><h2 class="section-title">Spending snapshot</h2><div class="subtle">Your spending by category</div></div><span class="pill">{{ category_totals|length }} categories</span></div>
-      {% for item in category_totals %}
-        <div class="category-row"><div class="category-top"><span>{{ item.name }}</span><span>₹{{ item.total|floatformat:2 }} · {{ item.percentage }}%</span></div><div class="track"><div class="fill" style="width:{{ item.percentage }}%"></div></div></div>
-      {% empty %}
-        <div class="empty"><div class="empty-icon">◌</div>No spending data yet. Add an expense to see your breakdown.</div>
-      {% endfor %}
-    </article>
-    <article class="card section-card">
-      <div class="section-head"><h2 class="section-title">A little progress</h2><span class="stat-icon">✦</span></div>
-      <div style="font:800 24px Manrope,sans-serif;margin:8px 0">Stay in control.</div>
-      <p class="subtle" style="line-height:1.8;margin:0 0 20px">Small, consistent tracking makes it easier to understand where your money goes. Keep your records up to date.</p>
-      <a class="btn btn-primary" href="{% url 'expense_create' %}" style="width:100%">＋ Record an expense</a>
-    </article>
-  </section>
-
-  <section class="card list-card">
-    <div class="section-head"><div><h2 class="section-title">Recent transactions</h2><div class="subtle">{{ shown_count }} result{{ shown_count|pluralize }} shown</div></div><a class="btn btn-small btn-primary" href="{% url 'expense_create' %}">＋ Add new</a></div>
-    <div class="list-toolbar">
-      <form class="filters" method="get">
-        <input class="field-control search" type="search" name="q" value="{{ search_query }}" placeholder="Search expenses or notes…" aria-label="Search expenses">
-        <select class="field-control" name="category" aria-label="Filter by category">
-          <option value="">All categories</option>
-          {% for value, label in categories %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
-        </select>
-        <button class="btn btn-small" type="submit">Apply filters</button>
-        {% if search_query or selected_category %}<a class="btn btn-small" href="{% url 'expense_list' %}">Clear</a>{% endif %}
-      </form>
-      <div class="subtle">Filtered total: <strong style="color:var(--ink)">₹{{ total_amount|floatformat:2 }}</strong></div>
-    </div>
-    {% if expenses %}
-      <div style="overflow-x:auto"><table class="expense-table"><thead><tr><th>Expense</th><th>Category</th><th>Date</th><th>Amount</th><th style="text-align:right">Actions</th></tr></thead><tbody>
-      {% for expense in expenses %}
-        <tr>
-          <td><div class="expense-name">{{ expense.title }}</div>{% if expense.note %}<div class="expense-note">{{ expense.note }}</div>{% endif %}</td>
-          <td><span class="pill">{{ expense.category }}</span></td>
-          <td class="subtle">{{ expense.date|date:"M d, Y" }}</td>
-          <td class="amount">₹{{ expense.amount|floatformat:2 }}</td>
-          <td><div class="row-actions"><a class="btn btn-small" href="{% url 'expense_update' expense.pk %}">Edit</a><a class="btn btn-small btn-danger" href="{% url 'expense_delete' expense.pk %}">Delete</a></div></td>
-        </tr>
-      {% endfor %}
-      </tbody></table></div>
-    {% else %}
-      <div class="empty"><div class="empty-icon">⌁</div><strong style="color:var(--ink)">Nothing to show just yet</strong><p style="margin:5px 0 15px">{% if search_query or selected_category %}Try changing your search or filters.{% else %}Your first expense is one click away.{% endif %}</p>{% if not search_query and not selected_category %}<a class="btn btn-primary" href="{% url 'expense_create' %}">Add your first expense</a>{% endif %}</div>
-    {% endif %}
-  </section>
-{% endblock %}
+{% extends "expenses/base.html" %}{% block title %}Dashboard · Pennywise{% endblock %}{% block content %}
+<section class="stats">
+<div class="card"><div class="stat-label">TOTAL INCOME</div><div class="stat-value">{{ currency_symbol }}{{ income_total|floatformat:2 }}</div><div class="stat-foot">All recorded income</div></div>
+<div class="card"><div class="stat-label">TOTAL EXPENSES</div><div class="stat-value">{{ currency_symbol }}{{ overall_total|floatformat:2 }}</div><div class="stat-foot">All recorded spending</div></div>
+<div class="card"><div class="stat-label">AVAILABLE BALANCE</div><div class="stat-value" style="color:{% if balance < 0 %}#d94b5b{% else %}#15966b{% endif %}">{{ currency_symbol }}{{ balance|floatformat:2 }}</div><div class="stat-foot">Income minus expenses</div></div>
+<div class="card"><div class="stat-label">THIS MONTH SPENT</div><div class="stat-value">{{ currency_symbol }}{{ monthly_total|floatformat:2 }}</div><div class="stat-foot">{{ current_month }} · {{ expense_count }} transactions</div></div></section>
+<section class="dashboard-grid"><article class="card"><h2 class="card-title">Income vs expenses</h2><div class="subtle">Your overall money flow</div><div class="chart-wrap"><div class="donut" style="background:conic-gradient(#18a77a 0 {{ income_share }}%,#5967e9 {{ income_share }}% 100%)"></div><div class="legend"><div class="legend-row"><i class="dot" style="background:#18a77a"></i>Income <strong>{{ currency_symbol }}{{ income_total|floatformat:2 }}</strong></div><div class="legend-row"><i class="dot" style="background:#5967e9"></i>Expenses <strong>{{ currency_symbol }}{{ overall_total|floatformat:2 }}</strong></div><p class="subtle">Balance: {{ currency_symbol }}{{ balance|floatformat:2 }}</p></div></div></article>
+<article class="card"><h2 class="card-title">Expense categories</h2><div class="subtle">Share of total spending</div><div class="chart-wrap"><div class="donut" style="background:{{ pie_style }}"></div><div class="legend">{% for item in category_totals %}<div class="legend-row"><i class="dot" style="background:{{ item.color }}"></i>{{ item.name }} <strong>{{ item.percentage }}%</strong></div>{% empty %}<span class="subtle">Add expenses to see chart</span>{% endfor %}</div></div></article></section>
+<section class="dashboard-grid"><article class="card"><h2 class="card-title">Monthly snapshot · {{ current_month }}</h2><div class="two-col" style="margin-top:18px"><div><div class="subtle">Income this month</div><h2>{{ currency_symbol }}{{ monthly_income|floatformat:2 }}</h2></div><div><div class="subtle">Balance this month</div><h2>{{ currency_symbol }}{{ monthly_balance|floatformat:2 }}</h2></div></div><a class="btn" href="{% url 'income_list' %}">Manage income</a></article><article class="card"><h2 class="card-title">Your financial plan</h2><div class="two-col" style="margin:18px 0"><div><div class="subtle">Monthly budget</div><h2>{{ currency_symbol }}{{ budget_total|floatformat:2 }}</h2></div><div><div class="subtle">Savings goals</div><h2>{{ goal_count }}</h2></div></div><div class="actions"><a class="btn" href="{% url 'budget_list' %}">Budgets</a><a class="btn" href="{% url 'goal_list' %}">Goals</a></div></article></section>
+<article class="card"><div class="topbar" style="margin:0"><div><h2 class="card-title">Recent transactions</h2><span class="subtle">{{ shown_count }} matching records</span></div><a class="btn btn-primary" href="{% url 'expense_create' %}">＋ Add expense</a></div><form method="get" class="actions" style="margin:15px 0"><input class="field-control" style="max-width:240px;margin:0" name="q" value="{{ search_query }}" placeholder="Search expenses"><select class="field-control" style="max-width:170px;margin:0" name="category"><option value="">All categories</option>{% for value,label in categories %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn" type="submit">Filter</button></form>
+{% if expenses %}<div style="overflow:auto"><table class="table"><thead><tr><th>Expense</th><th>Category</th><th>Date</th><th>Amount</th><th></th></tr></thead><tbody>{% for expense in expenses %}<tr><td><strong>{{ expense.title }}</strong><div class="subtle">{{ expense.note }}</div></td><td><span class="pill">{{ expense.category }}</span></td><td>{{ expense.date|date:"M d, Y" }}</td><td><strong>{{ currency_symbol }}{{ expense.amount|floatformat:2 }}</strong></td><td><a class="btn" href="{% url 'expense_update' expense.pk %}">Edit</a> <a class="btn" href="{% url 'expense_delete' expense.pk %}">Delete</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">No expenses found. Add your first expense to get started.</div>{% endif %}</article>{% endblock %}
