@@ -3,7 +3,7 @@
 {% block content %}
   <section class="stats">
     <article class="card stat"><div class="stat-head"><span>All-time spending</span><span class="stat-icon">↗</span></div><div class="stat-value">₹{{ overall_total|floatformat:2 }}</div><div class="stat-foot">Across all your recorded expenses</div></article>
-    <article class="card stat"><div class="stat-head"><span>This month</span><span class="stat-icon">◷</span></div><div class="stat-value">₹{{ monthly_total|floatformat:2 }}</div><div class="stat-foot">Spent in {{ "now"|date:"F" }}</div></article>
+    <article class="card stat"><div class="stat-head"><span>This month</span><span class="stat-icon">◷</span></div><div class="stat-value">₹{{ monthly_total|floatformat:2 }}</div><div class="stat-foot">Spent in {{ current_month }}</div></article>
     <article class="card stat"><div class="stat-head"><span>Transactions</span><span class="stat-icon">▤</span></div><div class="stat-value">{{ expense_count }}</div><div class="stat-foot">Expenses saved in your account</div></article>
   </section>
 
