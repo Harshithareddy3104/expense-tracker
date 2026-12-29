@@ -1,162 +1,57 @@
 {% extends "expenses/base.html" %}
+{% block title %}Overview · Pennywise{% endblock %}
 {% block content %}
-  <style>
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
+  <section class="stats">
+    <article class="card stat"><div class="stat-head"><span>All-time spending</span><span class="stat-icon">↗</span></div><div class="stat-value">₹{{ overall_total|floatformat:2 }}</div><div class="stat-foot">Across all your recorded expenses</div></article>
+    <article class="card stat"><div class="stat-head"><span>This month</span><span class="stat-icon">◷</span></div><div class="stat-value">₹{{ monthly_total|floatformat:2 }}</div><div class="stat-foot">Spent in {{ current_month }}</div></article>
+    <article class="card stat"><div class="stat-head"><span>Transactions</span><span class="stat-icon">▤</span></div><div class="stat-value">{{ expense_count }}</div><div class="stat-foot">Expenses saved in your account</div></article>
+  </section>
 
-    .summary-box {
-      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-      color: #ffffff;
-      padding: 18px 22px;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      min-width: 220px;
-    }
+  <section class="dashboard-grid">
+    <article class="card section-card">
+      <div class="section-head"><div><h2 class="section-title">Spending snapshot</h2><div class="subtle">Your spending by category</div></div><span class="pill">{{ category_totals|length }} categories</span></div>
+      {% for item in category_totals %}
+        <div class="category-row"><div class="category-top"><span>{{ item.name }}</span><span>₹{{ item.total|floatformat:2 }} · {{ item.percentage }}%</span></div><div class="track"><div class="fill" style="width:{{ item.percentage }}%"></div></div></div>
+      {% empty %}
+        <div class="empty"><div class="empty-icon">◌</div>No spending data yet. Add an expense to see your breakdown.</div>
+      {% endfor %}
+    </article>
+    <article class="card section-card">
+      <div class="section-head"><h2 class="section-title">A little progress</h2><span class="stat-icon">✦</span></div>
+      <div style="font:800 24px Manrope,sans-serif;margin:8px 0">Stay in control.</div>
+      <p class="subtle" style="line-height:1.8;margin:0 0 20px">Small, consistent tracking makes it easier to understand where your money goes. Keep your records up to date.</p>
+      <a class="btn btn-primary" href="{% url 'expense_create' %}" style="width:100%">＋ Record an expense</a>
+    </article>
+  </section>
 
-    .summary-box span {
-      display: block;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      opacity: 0.85;
-    }
-
-    .summary-box strong {
-      font-size: 1.65rem;
-      font-weight: 700;
-    }
-
-    .filter-form {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .filter-form select {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      font-size: 0.9rem;
-    }
-
-    .expense-list {
-      display: grid;
-      gap: 12px;
-    }
-
-    .expense-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 20px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-    }
-
-    .expense-title {
-      margin: 0 0 6px;
-      font-size: 1.05rem;
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      background: #eff6ff;
-      color: #1d4ed8;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-
-    .expense-note {
-      margin: 8px 0 0;
-      color: #475569;
-      font-size: 0.92rem;
-    }
-
-    .expense-right {
-      text-align: right;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 10px;
-      white-space: nowrap;
-    }
-
-    .amount {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--muted);
-    }
-  </style>
-
-  <div class="toolbar">
-    <div class="summary-box">
-      <span>Total Shown</span>
-      <strong>{{ total_amount }}</strong>
+  <section class="card list-card">
+    <div class="section-head"><div><h2 class="section-title">Recent transactions</h2><div class="subtle">{{ shown_count }} result{{ shown_count|pluralize }} shown</div></div><a class="btn btn-small btn-primary" href="{% url 'expense_create' %}">＋ Add new</a></div>
+    <div class="list-toolbar">
+      <form class="filters" method="get">
+        <input class="field-control search" type="search" name="q" value="{{ search_query }}" placeholder="Search expenses or notes…" aria-label="Search expenses">
+        <select class="field-control" name="category" aria-label="Filter by category">
+          <option value="">All categories</option>
+          {% for value, label in categories %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-small" type="submit">Apply filters</button>
+        {% if search_query or selected_category %}<a class="btn btn-small" href="{% url 'expense_list' %}">Clear</a>{% endif %}
+      </form>
+      <div class="subtle">Filtered total: <strong style="color:var(--ink)">₹{{ total_amount|floatformat:2 }}</strong></div>
     </div>
-
-    <form class="filter-form" method="get">
-      <label for="category" style="font-weight: 600; font-size: 0.9rem;">Category:</label>
-      <select name="category" id="category" onchange="this.form.submit()">
-        <option value="">All Categories</option>
-        {% for value, label in categories %}
-          <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </form>
-  </div>
-
-  <div class="expense-list">
-    {% for expense in expenses %}
-      <article class="expense-card">
-        <div>
-          <h2 class="expense-title">{{ expense.title }}</h2>
-          <div class="badges">
-            <span class="badge">{{ expense.category }}</span>
-            <span>{{ expense.date }}</span>
-          </div>
-          {% if expense.note %}
-            <p class="expense-note">{{ expense.note }}</p>
-          {% endif %}
-        </div>
-
-        <div class="expense-right">
-          <span class="amount">{{ expense.amount }}</span>
-          <div>
-            <a class="btn btn-sm" href="{% url 'expense_update' expense.pk %}">Edit</a>
-            <a class="btn btn-sm btn-danger" href="{% url 'expense_delete' expense.pk %}">Delete</a>
-          </div>
-        </div>
-      </article>
-    {% empty %}
-      <div class="card empty-state">
-        <p style="margin: 0 0 12px;">No expenses recorded yet.</p>
-        <a class="btn btn-primary btn-sm" href="{% url 'expense_create' %}">+ Add Your First Expense</a>
-      </div>
-    {% endfor %}
-  </div>
+    {% if expenses %}
+      <div style="overflow-x:auto"><table class="expense-table"><thead><tr><th>Expense</th><th>Category</th><th>Date</th><th>Amount</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+      {% for expense in expenses %}
+        <tr>
+          <td><div class="expense-name">{{ expense.title }}</div>{% if expense.note %}<div class="expense-note">{{ expense.note }}</div>{% endif %}</td>
+          <td><span class="pill">{{ expense.category }}</span></td>
+          <td class="subtle">{{ expense.date|date:"M d, Y" }}</td>
+          <td class="amount">₹{{ expense.amount|floatformat:2 }}</td>
+          <td><div class="row-actions"><a class="btn btn-small" href="{% url 'expense_update' expense.pk %}">Edit</a><a class="btn btn-small btn-danger" href="{% url 'expense_delete' expense.pk %}">Delete</a></div></td>
+        </tr>
+      {% endfor %}
+      </tbody></table></div>
+    {% else %}
+      <div class="empty"><div class="empty-icon">⌁</div><strong style="color:var(--ink)">Nothing to show just yet</strong><p style="margin:5px 0 15px">{% if search_query or selected_category %}Try changing your search or filters.{% else %}Your first expense is one click away.{% endif %}</p>{% if not search_query and not selected_category %}<a class="btn btn-primary" href="{% url 'expense_create' %}">Add your first expense</a>{% endif %}</div>
+    {% endif %}
+  </section>
 {% endblock %}

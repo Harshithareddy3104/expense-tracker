@@ -1,15 +1,9 @@
 {% extends "expenses/base.html" %}
-
+{% block title %}Sign in · Pennywise{% endblock %}
+{% block page_header %}{% endblock %}
 {% block content %}
-  <div class="card">
-    <h2>Login</h2>
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button class="btn btn-primary" type="submit">Log In</button>
-    </form>
-    <p style="margin-top: 14px;">
-      New user? <a href="{% url 'signup' %}">Create an account</a>
-    </p>
-  </div>
+  <div class="auth-wrap"><section class="card form-card"><div class="brand-mark" style="margin-bottom:20px">P</div><div class="eyebrow">Welcome back</div><h2 style="font-size:25px;margin-top:6px">Sign in to Pennywise</h2><p class="intro">Pick up where you left off and keep your finances organized.</p>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button class="btn btn-primary" type="submit" style="width:100%;margin-top:5px">Sign in →</button></form>
+    <p class="subtle" style="margin:18px 0 0;text-align:center">New to Pennywise? <a class="auth-link" href="{% url 'signup' %}">Create an account</a></p>
+  </section></div>
 {% endblock %}
