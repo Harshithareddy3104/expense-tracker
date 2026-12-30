@@ -1,100 +1,93 @@
-https://expense-tracker-1-k9dn.onrender.com
-# 💰 Expense Tracker – Personal Finance Management
+# Expense Tracker – Personal Finance Management
 
-### Track Your Expenses. Manage Your Money. Build Better Financial Habits.
+Track expenses, manage income, set budgets and goals, and understand your finances.
 
-🚀 **Live Demo:** [Expense Tracker](https://expense-tracker-1-k9dn.onrender.com)
+## Live applications
 
-## 📌 About the Project
+Both versions are deployed separately on Render and use separate application services.
 
-Expense Tracker is a web-based application developed using Python and Django that helps users manage and monitor their daily expenses.
+| Version | GitHub branch | Live application |
+|---|---|---|
+| Normal Expense Tracker | `main` | [Open Normal Expense Tracker](https://expense-tracker-1-k9dn.onrender.com/) |
+| Advanced Finance Dashboard | `complete-finance-dashboard` | [Open Advanced Expense Tracker](https://expense-tracker-dashboard-9i1y.onrender.com/) |
 
-The application provides a simple and organized way to record expenses, track spending, and maintain financial records. It helps users understand their spending habits and manage their finances more effectively.
+**Important:** The advanced version must be connected to its own persistent PostgreSQL database before it can be considered production-ready. Do not use temporary SQLite storage for live user accounts or financial records. The two versions should never share a database unless intentionally configured.
 
-## ✨ Features
+## Normal version features
 
 - Add and manage daily expenses.
 - View recorded expense details.
 - Organize and track spending.
 - Monitor personal expenses.
-- User-friendly interface.
-- Responsive web design.
+- Responsive web interface.
 
-## 🛠️ Technologies Used
+## Advanced version features
 
-- **Backend:** Python, Django
-- **Frontend:** HTML, CSS, JavaScript
-- **Database:**  SQLite, PostgreSQL (Neon)
-- **Deployment:** Render
-- **Version Control:** Git & GitHub
+- User registration and login.
+- Expense tracking and dashboard summaries.
+- Income management.
+- Budget management.
+- Savings goals.
+- Finance settings.
 
-## 🌐 Live Application
+## Technology stack
 
-Try the deployed application here:
+- Python and Django
+- HTML, CSS and JavaScript
+- SQLite for local development
+- PostgreSQL for persistent production data
+- Render for deployment
+- Git and GitHub for version control
 
-👉 [https://expense-tracker-1-k9dn.onrender.com](https://expense-tracker-1-k9dn.onrender.com)
+## Run locally
 
-## 💻 Installation and Setup
+1. Clone the repository:
 
-Follow these steps to run the project locally.
+   ```bash
+   git clone https://github.com/Harshithareddy3104/expense-tracker.git
+   cd expense-tracker
+   ```
 
-**1. Clone the repository**
+2. Check out the version you want:
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
+   Normal version:
+   ```bash
+   git switch main
+   ```
 
-**2. Navigate to the project directory**
+   Advanced version:
+   ```bash
+   git switch complete-finance-dashboard
+   ```
 
-```bash
-cd expense-tracker
-```
+3. Create and activate a virtual environment:
 
-**3. Create a virtual environment**
+   ```bash
+   python -m venv env
+   ```
 
-```bash
-python -m venv env
-```
+   Windows PowerShell:
+   ```powershell
+   .\env\Scripts\Activate.ps1
+   ```
 
-**4. Activate the virtual environment**
+4. Install dependencies and run migrations:
 
-Windows:
+   ```bash
+   pip install -r requirements.txt
+   python manage.py migrate
+   python manage.py runserver
+   ```
 
-```bash
-env\Scripts\activate
-```
+5. Open http://127.0.0.1:8000/ .
 
-**5. Install dependencies**
+## Deployment notes
 
-```bash
-pip install -r requirements.txt
-```
+Each Render service must point to its matching GitHub branch. Configure a different persistent PostgreSQL database for each version if both versions store user or financial data. Keep database URLs and Django secret keys in Render environment variables; never commit them to GitHub.
 
-**6. Apply database migrations**
-
-```bash
-python manage.py migrate
-```
-
-**7. Run the development server**
-
-```bash
-python manage.py runserver
-```
-
-Open `http://127.0.0.1:8000/` in your browser.
-
-## 🎯 Project Objective
-
-The objective of this project is to develop a simple and efficient expense management system that helps individuals record expenses, monitor spending patterns, and improve their financial management habits.
-
-## 👩‍💻 Developer
+## Developer
 
 **Harshitha Mittapally**
 
 - GitHub: [Harshithareddy3104](https://github.com/Harshithareddy3104)
 - LinkedIn: [Connect with me](https://www.linkedin.com/in/harshitha-mittapally-2bb516325/)
-
----
-
-⭐ If you find this project useful, please consider giving it a star!
